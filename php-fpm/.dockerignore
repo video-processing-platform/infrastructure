@@ -1,0 +1,8 @@
+infrastructure/data/mysql
+*.log
+*.tmp
+
+**/data/mysql
+**/.git
+**/node_modules
+
