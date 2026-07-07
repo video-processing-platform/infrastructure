@@ -38,7 +38,7 @@ services:
     working_dir: /var/www/html
     volumes:
       - ../gateway-service:/var/www/html
-      - ./data/videos:/shared/videos
+      - video_storage:/var/www/html/storage/app/videos
       - ./php-fpm/custom.ini:/usr/local/etc/php/conf.d/100-override.ini
     depends_on:
       - mysql
@@ -57,21 +57,24 @@ services:
       - go-notification-service
     volumes:
       - ../video-processor-service:/app
-      - ./data/videos:/shared/videos
+      - video_storage:/data/videos
+      - go_processor_cache:/go/pkg/mod
+    command: sh -c "go mod download && go run ./cmd/main.go"
     ports:
       - "50054:50054"
     networks:
       - app
 
   go-notification-service:
-    image: golang:1.26
+    build:
+      context: ../notification-service
     container_name: notification-service
-    working_dir: /app
     restart: unless-stopped
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
     depends_on:
       - mailhog
-    volumes:
-      - ../notification-service:/app
     ports:
       - "50051:50051"
       - "50053:50053"
@@ -172,7 +175,6 @@ services:
       - app
     restart: always
 
-
   grafana:
     container_name: grafana
     image: grafana/grafana:latest
@@ -213,4 +215,10 @@ services:
     networks:
       - app
 
+
+volumes:
+  video_storage:
+    driver: local
+  go_processor_cache:
+  go_notification_cache:
 
